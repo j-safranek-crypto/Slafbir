@@ -286,6 +286,9 @@ h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.01e
 .kontakt .kbox p{margin:0}
 .kontakt .kmail{font-family:var(--mono);font-size:clamp(1rem,4.4vw,1.35rem);color:var(--ink);word-break:break-all}
 .kontakt .btn-k{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;border-radius:3px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.pravidla .prav{max-width:70ch;padding-left:1.3em;margin:0 0 32px;display:flex;flex-direction:column;gap:12px;line-height:1.6}
+.pravidla h2{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:900;margin:8px 0 14px}
+.pravidla .smail{word-break:break-all}
 .kontakt .kpoz{font-size:.92rem;color:var(--muted);min-height:1.3em}
 .partner{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px;margin-bottom:16px}
 .partner .logo{display:grid;place-items:center;background:#fff;border-radius:3px;padding:10px;aspect-ratio:1}
@@ -481,6 +484,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .teaser .stamp b{font-size:1.5rem}
 .teaser h3{font-size:1.8rem;font-weight:800;margin-bottom:4px}
 .teaser p{margin:0;max-width:42em;min-width:0}
+.soutez-dl{border-style:solid;border-width:3px}
+.soutez-dl .label{color:var(--accent)}
+.soutez-dl .sd-akce{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.btn-sd{display:inline-block;font-family:var(--mono);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:12px 16px;border-radius:3px;background:var(--accent);color:#fff}
+.btn-sd:hover{filter:brightness(1.08)}
+.nav a.nav-soutez{background:var(--accent);color:#fff;border-radius:6px 6px 0 0}
+.nav-soutez-m{display:none;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:8px 10px;border-radius:6px;background:var(--accent);color:#fff;margin-left:auto}
+@media (max-width:520px){.nav a.nav-soutez{display:none}.nav-soutez-m{display:inline-block}.bar .nav{flex-basis:100%}}
 @media (max-width:520px){.teaser{grid-template-columns:1fr}}
 section.block{padding-block:56px 24px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)}
 .head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
@@ -753,8 +764,9 @@ footer .contact a{font-family:var(--mono);font-size:.95rem}
 <body>
 <header class="bar"><div class="zkus" role="note"><div class="wrap"><b>Soutěž 2026</b> <span class="dl">Prosincové odbavení otevíráme 1. 12. o půlnoci.</span><span class="kr">Odbavení od 1. 12.</span></div></div><div class="wrap">
   <a class="brand" href="#">Šláfbír</a>
+  <a class="nav-soutez-m" href="/soutez/">Soutěž 2026</a>
   <nav class="nav" aria-label="Hlavní menu">
-    <a href="#pozdravy">Pozdravy</a><a href="#expedice">Expedice</a><a href="#staty">Státy</a><a href="#album">Fotoalbum</a><a href="#pexeso">Pexeso</a>
+    <a href="#pozdravy">Pozdravy</a><a href="#expedice">Expedice</a><a href="#staty">Státy</a><a href="#album">Fotoalbum</a><a href="#pexeso">Pexeso</a><a href="/soutez/" class="nav-soutez">Soutěž 2026</a>
   </nav>
 </div></header>
 
@@ -787,6 +799,8 @@ footer .contact a{font-family:var(--mono);font-size:.95rem}
   <nav class="podnav" aria-label="Další stránky">
     <a href="#partneri">Partneři</a>
     <a href="#kontakt">Kontakt</a>
+    <a href="/soutez/">Soutěž 2026</a>
+    <a href="#pravidla">Pravidla soutěže</a>
     <a href="#koutky" class="pn-koutky" hidden>Koutky</a>
     <button type="button" class="zvuk" id="zvukPata">Zvuk: vypnuto</button>
     <a class="nahoru" href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Nahoru ↑</a>
@@ -841,9 +855,10 @@ function home(){
     <div><b>${D.continents.length}</b><span class="label">${D.continents.length<5?'kontinenty':'kontinentů'}</span></div>
     <div><b>${first}–${String(last).slice(2)}</b><span class="label">roky cest</span></div>
   </div>
-  <aside class="teaser" aria-label="Soutěž">
-    <div class="stamp" style="--rot:-6deg" aria-hidden="true"><div><span>Soutěž</span><b>1. 12.</b><span>2026</span></div></div>
-    <div><h3>Šláfbírova soutěž 2026</h3><p>Odbavení letu ŠF 0112 otevíráme 1. prosince o půlnoci a odbavujeme celý prosinec. Sbal se, projdi letištěm, odpověz na otázky o mých cestách a získej palubní vstupenku. Většinu odpovědí najdeš na tomhle webu. Prvních třicet míst dostane turbu, hliněnou modlitební destičku přivezenou ze svatého města Nadžaf v Iráku. Šíité na ni při modlitbě kladou čelo. Na několik prvních míst čeká navíc překvapení: předměty dovezené přímo z festivalu vúdú v Beninu.</p></div>
+  <aside class="teaser soutez-dl" aria-label="Soutěž 2026">
+    <div class="stamp" style="--rot:-6deg" aria-hidden="true"><div><span>ŠF 0112</span><b>1.–31. 12.</b><span>2026</span></div></div>
+    <div><div class="label">Šláfbírova soutěž 2026</div><h3>Odbavení otevřeno</h3><p>Odbavujeme celý prosinec. Sbal se, projdi letištěm, odpověz na otázky o mých cestách a získej palubní vstupenku. Prvních třicet míst dostane turbu, hliněnou modlitební destičku přivezenou ze svatého města Nadžaf v Iráku. Šíité na ni při modlitbě kladou čelo. Na několik prvních míst čeká navíc překvapení: předměty dovezené přímo z festivalu vúdú v Beninu.</p>
+      <p class="sd-akce"><a class="btn-sd" href="/soutez/">Vstoupit do soutěže ›</a> <a href="#pravidla">Pravidla soutěže</a></p></div>
   </aside></div>
 
 
@@ -1569,6 +1584,36 @@ function partneriPage(){
     </article>
   </div></section>`;
 }
+function pravidlaPage(){
+  return `<section class="partneri kontakt pravidla"><div class="wrap">
+    <div class="label">Šláfbírova soutěž 2026 · let ŠF 0112</div>
+    <h1>Pravidla</h1>
+    <ol class="prav">
+      <li><b>Pořadatel.</b> Soutěž pořádá provozovatel webu slafbir.cz, Jan Šafránek. Kontakt: <a class="smail" href="#">e-mail</a>.</li>
+      <li><b>Doba konání.</b> Od 1. prosince 2026 0:00 do 31. prosince 2026 23:59 českého času. Později odeslané odpovědi se nepočítají. Během prosince se neukazují výsledky ani správné odpovědi.</li>
+      <li><b>Kdo může soutěžit.</b> Kdokoli, účast je zdarma. Nezletilí jen se souhlasem rodiče nebo jiného zákonného zástupce. Pořadatel hraje jen mimo pořadí.</li>
+      <li><b>Jak se zúčastnit.</b> Projdi soutěžní cestu letištěm na slafbir.cz, odpověz na otázky, u pasové kontroly zadej e-mail a případně přezdívku a u gatu odpovědi odešli. Pak ti e-mailem přijde palubní vstupenka.</li>
+      <li><b>Kolikrát.</b> Z jednoho e-mailu můžeš soutěží projít až třikrát. Do žebříčku se počítá jen první palubenka, druhou a třetí můžeš darovat kamarádům na razítko do pasu. Kdo zřejmě soutěží víckrát pod různými e-maily, může být vyřazen.</li>
+      <li><b>Body.</b> Za každou správnou odpověď dostaneš bod, za některé těžší otázky dva. Za špatnou nebo vynechanou odpověď nedostaneš nic, do minusu se nejde. Když si puzzle necháš složit, dostaneš za správnou odpověď o bod méně. Na cestě jsou navíc schovaná dvě hesla: za jedno správné heslo dostaneš bod, za obě tři body. Hesla se zapisují u přepážky u gatu.</li>
+      <li><b>Rozstřel.</b> Při shodě bodů rozhodnou dva tipy z hospůdky. Nejdřív kdo se nejvíc přiblížil počtu lidí, kteří letos v prosinci poletí (různých soutěžících). Když jsou dva stejně daleko, rozhodne tip na celkový počet vydaných palubenek. Teprve pak los. Čas odeslání nerozhoduje nikdy.</li>
+      <li><b>Výsledky a zveřejnění.</b> Výsledky budou na webu do 31. ledna 2027. Zveřejní se celé pořadí: prvních třicet míst s přezdívkou, ostatní jen s číslem sedadla (např. Cestující 14C). Odesláním souhlasíš se zveřejněním svého umístění a počtu bodů. E-mail se nikdy nezveřejňuje. Vulgární, urážlivou nebo cizí přezdívku pořadatel nahradí číslem sedadla.</li>
+      <li><b>Ceny.</b> Prvních třicet míst dostane turbu, hliněnou modlitební destičku přivezenou ze svatého města Nadžaf v Iráku. Šíité na ni při modlitbě kladou čelo. Na několik prvních míst čeká navíc překvapení: předměty dovezené přímo z festivalu vúdú v Beninu. Ceny posíláme poštou na adresu v České republice, poštovné v ČR hradí pořadatel. Do zahraničí po domluvě e-mailem, cenu si můžeš převzít i osobně. Vše domluvíme e-mailem. Kdo se do 31. března 2027 neozve, cena propadá.</li>
+      <li><b>Razítko do pasu.</b> Každá palubní vstupenka z této soutěže znamená jedno razítko do pasu čestného občana Šláfreichu, až si ho v roce 2027 zřídíš. Každou palubenku jde uplatnit jen jednou.</li>
+      <li><b>Změny.</b> Během soutěže se pravidla nemění. Pořadatel opraví jen chybu, která by soutěžícím bránila soutěž dokončit. Kdyby soutěž musela skončit dřív, třeba kvůli výpadku služby, oznámí to na webu.</li>
+    </ol>
+    <h2 id="osobni-udaje">Osobní údaje</h2>
+    <ul class="prav">
+      <li><b>Kdo:</b> Správcem údajů je pořadatel soutěže, kontakt <a class="smail" href="#">e-mail</a>.</li>
+      <li><b>Co ukládáme:</b> e-mail, přezdívku (pokud ji vyplníš), odpovědi včetně tipu z hospůdky, co sis do hry zabalil, číslo palubenky a sedadla, čas odeslání a to, jestli chceš pozvánku na další ročník. Od prvních třiceti si později e-mailem vyžádáme adresu pro zaslání ceny. Vzkaz pro Šláfbíra na konci soutěže je nepovinný a ukládá se zvlášť, bez e-mailu, přezdívky i čísla palubenky. Čte ho jen pořadatel a nikde se nezveřejňuje.</li>
+      <li><b>Proč:</b> abychom mohli soutěž vyhodnotit, poslat ti palubní vstupenku, sestavit žebříček, doručit ceny a v roce 2027 dát razítko do pasu. E-mail si necháváme i proto, abychom ti palubenku mohli poslat znovu, kdybys ji smazal nebo ztratil. Pozvánku na další ročník pošleme jen tomu, kdo zatrhne nepovinné políčko. Jinak e-mail nepoužijeme, žádnou reklamu neposíláme. Web nepoužívá cookies a služba, která odpovědi přijímá, neukládá IP adresu.</li>
+      <li><b>Kdo s nimi pracuje:</b> Cloudflare (běží tu soutěž a jsou uložené odpovědi, data v Evropské unii), Resend (rozesílá e-mail s palubenkou, servery v Irsku), WEDOS (e-mailová schránka soutěže).</li>
+      <li><b>Jak dlouho:</b> odpovědi, tipy a obsah zavazadel do 31. března 2027 odpojíme od e-mailu, přezdívky i palubenky – dál je použijeme jen anonymně, na statistiky a přípravu dalšího ročníku. Žebříček zůstává na webu. E-mail uchováme do 31. prosince 2027. Když požádáš o smazání, smažeme ho hned – ztracenou palubenku ti pak už poslat nemůžeme. Adresu pro zaslání ceny smažeme hned po odeslání. Vzkazy uchováme do 31. prosince 2027.</li>
+      <li><b>Tvá práva:</b> můžeš zjistit, jaké údaje o tobě máme, nechat je opravit nebo smazat (i přezdívku ze žebříčku) a vznést námitku – stačí napsat na <a class="smail" href="#">e-mail</a>. Stížnost můžeš podat u Úřadu pro ochranu osobních údajů (<a href="https://uoou.gov.cz" target="_blank" rel="noopener">uoou.gov.cz</a>).</li>
+    </ul>
+  </div></section>`;
+}
+const SOUTEZ_MAIL = () => ['soutez', 'slafbir.cz'].join('@');
+function pravidlaInit(){ document.querySelectorAll('.smail').forEach(a => { a.href = 'mailto:' + SOUTEZ_MAIL(); a.textContent = SOUTEZ_MAIL(); }); }
 function kontaktPage(){
   return `<section class="partneri kontakt"><div class="wrap">
     <div class="label">Napište mi</div>
@@ -2257,6 +2302,8 @@ const TB = (() => {
     document.getElementById('tbPg').textContent = `Strana ${str + 1} / ${STR}`;
     document.getElementById('tbPrev').disabled = str === 0; document.getElementById('tbNext').disabled = str === STR - 1;
   }
+  // během soutěže (prosinec 2026) zakryté – odpovědi na otázky soutěže (Šláfbír 30. 11.)
+  const SOUTEZ_BEZI = Date.now() < Date.parse('2027-01-01T00:00:00+01:00');
   function cisla(){
     const celkem = lety.reduce((s, l) => s + l.km, 0);
     const nej = lety.reduce((m, l) => l.km > m.km ? l : m), min = lety.reduce((m, l) => l.km < m.km ? l : m);
@@ -2268,9 +2315,9 @@ const TB = (() => {
       [(celkem / 40075).toLocaleString('cs-CZ', {maximumFractionDigits: 1}) + '×', 'kolem Země'], [letiste.size, 'letišť'],
       ['≈ ' + fmtN(Math.round(celkem / 800 / 10) * 10), 'hodin ve vzduchu (odhad)'],
       [(celkem / 384400 * 100).toLocaleString('cs-CZ', {maximumFractionDigits: 0}) + ' %', 'cesty na Měsíc'],
-      [`${nm(nej.a)} → ${nm(nej.b)}`, `nejdelší let, ≈ ${fmtN(Math.round(nej.km / 100) * 100)} km`, 1],
+      ...(SOUTEZ_BEZI ? [['??? → ???', 'nejdelší let – najdi ho na odletové tabuli', 1]] : [[`${nm(nej.a)} → ${nm(nej.b)}`, `nejdelší let, ≈ ${fmtN(Math.round(nej.km / 100) * 100)} km`, 1]]),
       [`${nm(min.a)} → ${nm(min.b)}`, `nejkratší let, ≈ ${fmtN(Math.round(min.km / 10) * 10)} km`, 1],
-      [nm(pr), `nejčastější letiště po Praze (${kolik}× odlet nebo přílet)`, 1]
+      SOUTEZ_BEZI ? ['???', 'nejčastější letiště po Praze – spočítej si to na odletové tabuli', 1] : [nm(pr), `nejčastější letiště po Praze (${kolik}× odlet nebo přílet)`, 1]
     ].map(([b, s, w]) => `<div${w ? ' class="wide"' : ''}><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   }
   const hod = () => { const el = document.getElementById('tbClock'); if (!el) return; const d = new Date(); el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -2322,7 +2369,7 @@ mailDo(document.getElementById('mail'));
 let current = [];
 /* návštěvnost (GoatCounter, bez cookies): každá stránka webu zvlášť, např. /mezopotamie, a dohrané hry jako události */
 const GC = (() => {
-  const NAZVY = { '': 'Úvod', expedice: 'Expedice', staty: 'Státy', lety: 'Státy', album: 'Fotoalbum', pexeso: 'Pexeso', lukostrelba: 'Lukostřelba', partneri: 'Partneři', kontakt: 'Kontakt', koutky: 'Koutky', pozdravy: 'Pozdravy' };
+  const NAZVY = { '': 'Úvod', expedice: 'Expedice', staty: 'Státy', lety: 'Státy', album: 'Fotoalbum', pexeso: 'Pexeso', lukostrelba: 'Lukostřelba', partneri: 'Partneři', kontakt: 'Kontakt', pravidla: 'Pravidla soutěže', 'osobni-udaje': 'Pravidla soutěže', koutky: 'Koutky', pozdravy: 'Pozdravy' };
   const posli = (vars, pokus = 0) => {
     const g = window.goatcounter;
     if (g && g.count) { try { g.count(vars); } catch(e){} return; }
@@ -2350,6 +2397,7 @@ function render(){
   else if(h === 'partneri'){ app.innerHTML = partneriPage(); current = []; window.scrollTo(0,0); }
   else if(h === 'koutky'){ app.innerHTML = koutkyPage(); current = []; koutkyInit(); window.scrollTo(0,0); }
   else if(h === 'kontakt'){ app.innerHTML = kontaktPage(); current = []; kontaktInit(); window.scrollTo(0,0); }
+  else if(h === 'pravidla' || h === 'osobni-udaje'){ app.innerHTML = pravidlaPage(); current = []; pravidlaInit(); if(h === 'osobni-udaje') document.getElementById('osobni-udaje').scrollIntoView(); else window.scrollTo(0,0); }
   else if(h === 'pozdravy'){ app.innerHTML = pozdravyPage(); current = D.pozdravy.map(p => ({ f: p.f, cap: (p.popisek ? p.popisek + ' · ' : '') + pzFoto(p), w: p.w, h: p.h })); pozdravyInit(); window.scrollTo(0,0); }
   else if(h === 'lukostrelba'){ app.innerHTML = lukPage(); current = []; LK(); window.scrollTo(0,0); }
   else if(h === 'expedice'){ app.innerHTML = expedicePage(); current = []; window.scrollTo(0,0); }
