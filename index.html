@@ -448,6 +448,9 @@ fl-c.fl{animation:flipch .1s linear}
 .zkus .kr{display:none}
 @media (max-width:560px){.zkus{font-size:.68rem;padding-block:5px}.zkus .dl{display:none}.zkus .kr{display:inline}}
 .zkus.spusteno{background:var(--accent);color:#fff}
+.zkus .zk-a{color:inherit;text-decoration:none;display:block}
+.zkus .zk-a:hover .dl,.zkus .zk-a:hover .kr{text-decoration:underline}
+.zkus .zk-t{font-variant-numeric:tabular-nums;font-weight:700}
 /* top bar */
 html.v-koutku .bar,html.v-koutku body>footer{display:none}
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -748,7 +751,7 @@ footer .contact a{font-family:var(--mono);font-size:.95rem}
 
 </head>
 <body>
-<header class="bar"><div class="zkus" role="note"><div class="wrap"><b>Zkušební provoz</b> <span class="dl">Web se ještě ladí, naplno ho spustíme 1. 12. 2026.</span><span class="kr">Naplno od 1. 12. 2026</span></div></div><div class="wrap">
+<header class="bar"><div class="zkus" role="note"><div class="wrap"><b>Soutěž 2026</b> <span class="dl">Prosincové odbavení otevíráme 1. 12. o půlnoci.</span><span class="kr">Odbavení od 1. 12.</span></div></div><div class="wrap">
   <a class="brand" href="#">Šláfbír</a>
   <nav class="nav" aria-label="Hlavní menu">
     <a href="#pozdravy">Pozdravy</a><a href="#expedice">Expedice</a><a href="#staty">Státy</a><a href="#album">Fotoalbum</a><a href="#pexeso">Pexeso</a>
@@ -756,12 +759,22 @@ footer .contact a{font-family:var(--mono);font-size:.95rem}
 </div></header>
 
 <script>
-/* pruh nahoře: do 30. 11. zkušební provoz, v prosinci 2026 „spuštěno“, od 1. 1. 2027 zmizí (podle data v zařízení návštěvníka) */
+/* pruh nahoře (Šláfbír 30. 11.): do půlnoci odpočet do otevření soutěže, v prosinci „odbavení otevřeno“ (odkaz do hry),
+   v lednu 2027 „odbavení uzavřeno, výsledky do konce ledna“, od 1. 2. 2027 zmizí. Čas je absolutní (český čas), nezávisí na pásmu návštěvníka. */
 (() => { const z = document.querySelector('.bar .zkus'); if (!z) return;
-  const d = new Date(), t = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  if (t >= 20270101) z.remove();
-  else if (t >= 20261201) { z.classList.add('spusteno');
-    z.querySelector('.wrap').innerHTML = '<b>Spuštěno</b> <span class="dl">Stránky byly spuštěny 1. prosince 2026.</span><span class="kr">Stránky spuštěny 1. 12. 2026</span>'; }
+  const OD = Date.parse('2026-12-01T00:00:00+01:00'), DO = Date.parse('2027-01-01T00:00:00+01:00'), KONEC = Date.parse('2027-02-01T00:00:00+01:00');
+  const w = z.querySelector('.wrap'); let tm;
+  const odkaz = (href, b, dl, kr) => { w.innerHTML = `<a class="zk-a" href="${href}"><b>${b}</b> <span class="dl">${dl}</span><span class="kr">${kr}</span></a>`; };
+  const dvou = n => String(n).padStart(2, '0');
+  const krok = () => { const ted = Date.now();
+    if (ted >= KONEC) { z.remove(); return; }
+    if (ted >= DO) { z.classList.add('spusteno'); odkaz('#pravidla', 'Soutěž 2026', 'Odbavení je uzavřené, výsledky zveřejníme do konce ledna.', 'Výsledky do konce ledna'); return; }
+    if (ted >= OD) { z.classList.add('spusteno'); odkaz('/soutez/', 'Soutěž 2026', 'Odbavení otevřeno – odbavujeme celý prosinec ›', 'Odbavení otevřeno ›'); return; }
+    const zb = Math.max(0, Math.floor((OD - ted) / 1000)), h = Math.floor(zb / 3600), m = Math.floor(zb % 3600 / 60), sek = zb % 60;
+    const cas = h >= 1 ? `${h} h ${m} min` : `${m}:${dvou(sek)}`;
+    w.innerHTML = `<b>Soutěž 2026</b> <span class="dl">Prosincové odbavení otevíráme již za <span class="zk-t">${cas}</span></span><span class="kr">Odbavení za <span class="zk-t">${cas}</span></span>`;
+    tm = setTimeout(krok, h >= 1 ? 30000 - ted % 30000 : 1000 - ted % 1000); };
+  krok();
 })();
 </script>
 <main id="app"></main>
