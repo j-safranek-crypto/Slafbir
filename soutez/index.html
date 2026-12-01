@@ -799,7 +799,12 @@ const NE_KABINA=['kartuse','sekera','pila','retez'], NE_KUFR=['powerbanka','kart
 S.kde=Object.fromEntries(BALENI.map(x=>[x.k,'doma'])); S.zabaveno=[];
 const vKufru=()=>BALENI.filter(x=>S.kde[x.k]==='kufr'), vKabine=()=>BALENI.filter(x=>S.kde[x.k]==='batoh'||S.kde[x.k]==='kapsa');
 const obsazeno=m=>BALENI.filter(x=>S.kde[x.k]===m).reduce((a,x)=>a+x.v,0);
-async function doma(){
+// statistika: kolik lidí došlo do kterého místa (GoatCounter, jen na slafbir.cz; Šláfbír 1. 12.)
+const KROKY_HOTOVO=new Set();
+function krok(k,t,pokus){ if(KROKY_HOTOVO.has(k))return; try{ const gc=window.goatcounter;
+  if(gc&&gc.count){ KROKY_HOTOVO.add(k); gc.count({path:'soutez-'+k,title:'Soutěž: '+t,event:true}); }
+  else if(!pokus) setTimeout(()=>krok(k,t,1),3000); }catch(e){} }
+async function doma(){ krok('01-doma','Doma – balení');
   ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; $('hint').hidden=false; prepniScenu($('svgD')); S.faze='doma-uvod';
   ['d_uvod','d_odchod','o_bezkufru','o_vaha_lehka','o_vaha_ok','o_vaha_pila','o_batoh','o_batoh_tezky','o_nadvaha','o_promineme'].forEach(nahraj);
   await cekej(300); kamera(800);
@@ -873,7 +878,7 @@ $('skokD').onclick=()=>{ ac(); prednahraj(); doma(); };
 // test: rovnou k přepážce odbavení se sbaleným kufrem a batohem
 $('skokO').onclick=()=>{ ac(); prednahraj(); Object.assign(S.kde,{trika:'kufr',trenky:'kufr',ponozky:'kufr',kratasy:'kufr',mikina:'kufr',powerbanka:'batoh',penezenka:'kapsa',telefon:'kapsa'});
   if(!S.penize){ S.penize=40; ukazPen(); } prepniScenu(svg); ukazInv(); vstup(true); };
-async function vstup(bezUvitani){
+async function vstup(bezUvitani){ krok('02-letiste','Letiště – odbavení');
   ov.hidden=true; S.faze='hlaseni'; kufr.style.display=vKufru().length?'':'none';
   if(!bezUvitani){ gong(); await new Promise(r=>setTimeout(r,2600));
     uvUvod=true; await mluv(uvText(),'Rozhlas',uvKlip()); uvUvod=false; }
@@ -1006,7 +1011,7 @@ function hukotVyp(rychle){ if(!hukot)return; const h=hukot; hukot=null;
   if(h.media){ h.vyp=true; if(h.p){ const el=h.p.el; prolni(el,el.volume,0,rychle?500:1000,()=>h.p.stop()); } return; }
   const a=AC; if(!a)return; const t=a.currentTime; h.o.frequency.linearRampToValueAtTime(20,t+(rychle?.5:1)); h.v.gain.linearRampToValueAtTime(0,t+(rychle?.5:1)); h.o.stop(t+1.1); h.o2.stop(t+1.1); }
 function bouchnuti(){ hraj('bouch',.6,(a,d,t)=>{ const n=a.createBufferSource(), b=a.createBuffer(1,a.sampleRate*.4,a.sampleRate), dd=b.getChannelData(0); for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,3); n.buffer=b; const fl=a.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=600; const v=a.createGain(); v.gain.value=.5; n.connect(fl).connect(v).connect(d); n.start(t); tonG(a,d,t,70,0,.5,.3); }); }
-async function travelator(){
+async function travelator(){ krok('07-travelator','Travelátor');
   ov.hidden=true; $('scena').hidden=true; $('hint').hidden=true; tc.hidden=false; velikost();
   if(document.fonts)document.fonts.ready.then(()=>{ for(const k in PL_OBR)delete PL_OBR[k]; });
   ukazInv(['puzzle (dárek)']);
@@ -1071,7 +1076,7 @@ function mince(cilG,plusEl,seznam){ seznam.forEach(([x,y],i)=>{
 mince($('minceK'),$('plusK'),[[240,930],[1290,960]]);
 // u SVG nefunguje vlastnost .hidden, jen atribut
 function prepniScenu(novy){ ov.classList.remove('uvod'); [svg,$('svgD'),$('svgK'),$('svgP'),$('svgF'),$('svgH'),$('svgG'),$('svgL')].forEach(x=>x.setAttribute('hidden','')); novy.removeAttribute('hidden'); aktSvg=novy; requestAnimationFrame(()=>kamera(400,false)); }
-async function kontrola(){
+async function kontrola(){ krok('03-kontrola','Bezpečnostní kontrola');
   ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; $('hint').hidden=false; $('hint').style.opacity=1; posunuto=false;
   prepniScenu($('svgK')); S.faze='kontrola';
   ukazInv();
@@ -1125,7 +1130,7 @@ async function kontrolniOtazky(){
   dalsi();
 }
 /* ================= PASOVÁ KONTROLA ================= */
-async function pasova(){
+async function pasova(){ krok('04-pasova','Pasová kontrola');
   ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; $('hint').hidden=false; prepniScenu($('svgP')); S.faze='pasova';
   ['p_uvod','p_otazky','q_q1','q_q2','p_ok'].forEach(nahraj);
   await cekej(300); kamera(1000);
@@ -1229,7 +1234,7 @@ function zbozi(k){ const z=ZBOZI[k]; if(z.q&&!S.odp[z.q[0]])mluv(z.q[1],'Pokladn
       S.penize-=z.c; ukazPen(); S.koupeno.push(k); cink(); ukazInv(); { const V=[['Děkuji, tady to máte.','f_koupeno'],['Děkuji. Ať vám slouží.','f_koupeno2'],['Prosím, tady to je. Šťastnou cestu!','f_koupeno3'],['Děkuji, přeji příjemný let.','f_koupeno4']]; let i; do i=Math.floor(Math.random()*V.length); while(i===S.dikPosl&&V.length>1); S.dikPosl=i; mluv(V[i][0],'Pokladna',V[i][1]); } vykresli(); };
     $('zpet').onclick=()=>{ ov.hidden=true; }; };
   vykresli(); }
-async function shop(){
+async function shop(){ krok('05-freeshop','Free shop');
   ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; prepniScenu($('svgF')); S.faze='shop'; ukazInv();
   ['f_uvod','f_koupeno','f_malo','f_odchod'].forEach(nahraj);
   await cekej(300); await mluv('Dobrý den, vítejte ve free shopu. Prohlédněte si, co máme. Ceny jsou ve šláfech.','Pokladna','f_uvod');
@@ -1244,7 +1249,7 @@ $('vychodF').addEventListener('click',async()=>{ if(S.faze!=='shop')return; S.fa
 // 1 až 3 piva (žádné není na výběr), u prvního rozstřelová otázka: tip na počet cestujících
 const CENA_PIVA=5;
 S.piva=0;
-async function hospoda(){
+async function hospoda(){ krok('06-hospudka','Hospůdka');
   ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; $('hint').hidden=false; prepniScenu($('svgH')); S.faze='hosp-uvod';
   ['h_uvod','h_natoceno','h_tip','h_tip2','h_dalsi','h_treti','h_pospes','h_podnik','h_nemas','h_prvni'].forEach(nahraj); ukazInv(['puzzle (dárek)']);
   $('pivoH').setAttribute('opacity',0);
@@ -1424,7 +1429,7 @@ const VSECHNY=[['odbaveni','Odbavení: kontrola zavazadel na Filipínách',()=>S
  ['pivo','Free shop: pivo',()=>S.odp.pivo],['nartoun','Free shop: plyšák',()=>S.odp.nartoun],['klobouk','Free shop: klobouk',()=>S.odp.klobouk],['atlanta','Free shop: magnetka',()=>S.odp.atlanta],['puzzle','Travelátor: puzzle',()=>S.pzOdp],
  ...PLAKATY_G.map(([id,n])=>[id,'Plakát '+n.charAt(0)+n.slice(1).toLowerCase(),()=>S.odp[id]]),
  ['slunce','Gate: nakonec jednoduchá otázka',()=>S.odp.slunce]];   // ptá se až po potvrzení přehledu (Šláfbír 30. 11.), proto se v přehledu nepočítá
-async function gate(){
+async function gate(){ krok('08-gate','Gate');
   ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; $('hint').hidden=false; prepniScenu($('svgG')); S.faze='gate-uvod'; kamera(800,false);
   ['l_taska','g_volani','g_pb','g_kartuse','g_uvod','g_info','g_prepazka','g_prepazka1','g_prepazka2','g_nastup','g_tri','l_posledni','l_kapitan','l_kapitan2','l_kapitan3','q_slunce','q_egypt','q_babylon','q_iguazu','q_malina3','q_ryba'].forEach(nahraj);
   await cekej(300); await mluv('Vážení cestující, let Šláfreich Airways ŠF 0112 do Šláfreichu se připravuje k nástupu u gatu Š12. Do té doby si můžete prohlédnout plakáty a palubní časopis. Až budete připraveni, přistupte k přepážce u gatu.','Rozhlas','g_uvod');
@@ -1494,7 +1499,7 @@ async function nastup(){
   const tisk=mluv('Děkuji. Palubní vstupenku vám právě tiskneme.','Gate','g_tisk');
   const r=await odeslatSluzbe(); odesila=false;
   await Promise.race([tisk,cekej(7000)]);   // hlášení o nástupu až po větě paní u gatu
-  if(r.ok){ S.sedadlo=r.sedadlo; S.let=r.let; S.cislo=r.cislo; S.poradi=r.poradi||1; S.emailStav=r.email; ukazPalubenku(); return; }
+  if(r.ok){ krok('09-palubenka','Palubenka odeslána'); S.sedadlo=r.sedadlo; S.let=r.let; S.cislo=r.cislo; S.poradi=r.poradi||1; S.emailStav=r.email; ukazPalubenku(); return; }
   if(r.duplicita){ dlg(`<h2>Tři palubenky už máš</h2><div>Z e-mailu <b style="color:#f2c14e">${esc(S.email)}</b> už byly vystaveny tři palubenky. Pokud se ti nějaká ztratila, právě jsme ti je poslali znovu.</div><div class="mal">Z jednoho e-mailu se dá letět nejvýš třikrát. Do žebříčku se počítá jen první palubenka.</div><button type="button" class="hl" id="dupOk">ROZUMÍM, NA PALUBU</button><button type="button" id="dupOprav">Zadat jiný e-mail</button>`);
     $('dupOk').onclick=()=>{ S.sedadlo=null; S.duplicita=true; letadlo(); }; $('dupOprav').onclick=kontrolaEmailu; return; }
   if(r.status===400){ dlg(`<h2>Něco nesedí</h2><div>${esc(r.chyba||'Chybná data.')}</div><button type="button" class="hl" id="zpetE">ZPĚT</button>`); $('zpetE').onclick=kontrolaEmailu; return; }
@@ -1995,7 +2000,7 @@ $('kabC').innerHTML=h;
 // před usazením: batoh nahoru do přihrádky; u vybraných věcí volba (pivo a víno k sobě / v batohu, klobouk na hlavu, polštářek kolem krku…), dárky do přihrádky
 const LT_K=['k sobě','Vzít k sobě'], LT_B=['batoh','Nechat v batohu'], LT_P=['prihradka','Do přihrádky'];
 const TASKA_V={pivo:[LT_K,LT_B],vino:[LT_K,LT_B],tvrde:[LT_B,LT_K],klobouk:[['hlava','Nasadit na hlavu'],LT_P],plysak:[['klin','Na klín'],LT_P],polstar:[['krk','Nasadit kolem krku'],LT_P]};
-async function letadlo(){
+async function letadlo(){ krok('10-letadlo','Letadlo');
   ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; $('hint').hidden=false; prepniScenu($('svgL')); S.faze='letadlo'; ukazKab('A',true); $('binOtev').style.display=''; $('binZav').style.display='none'; $('binBatoh').style.display='none'; $('binHint').style.display='none';
   ukazInv(['puzzle (dárek)']); $('bila').hidden=true; $('bila').classList.remove('ukaz'); $('bila').innerHTML='';
   await cekej(300); kamera(800);
@@ -2060,7 +2065,7 @@ const KREDITY=`<small>Šláfreich Airways uvádí</small><h4>LET ŠF 0112</h4><d
  <small>Výsledky</small><div>do konce ledna</div>
  <h4>Pokračování příště…</h4><div>prosinec 2027</div>
  <div style="margin-top:5em;font-style:italic">Věnováno Krtkovi</div>`;
-async function zaver(){ S.faze='konec'; const b=$('bila'); $('presk').hidden=true;
+async function zaver(){ krok('11-konec','Konec – titulky'); S.faze='konec'; const b=$('bila'); $('presk').hidden=true;
   b.hidden=false; b.innerHTML=''; await cekej(30); b.classList.add('ukaz'); await cekej(4200);
   b.innerHTML=`<div class="kredity" id="kred">${KREDITY}</div><button type="button" class="presk" id="kredPresk" style="z-index:9">Přeskočit titulky ›</button>`;
   pis('','');
@@ -2096,7 +2101,7 @@ function napojVzkaz(){ const t=$('vzkText'), ok=$('vzkOk'), st=$('vzkStav'); if(
     ok.disabled=true; st.textContent='Odesílám…';
     try{ const ctrl=new AbortController(); const tm=setTimeout(()=>ctrl.abort(),15000);
       const r=await fetch(SLUZBA+'/vzkaz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,zverejnit:$('vzkZver').checked,podpis:$('vzkPodpis').value.trim(),web:$('vzkPast').value}),signal:ctrl.signal}); clearTimeout(tm);
-      if(r.ok){ $('vzkaz').innerHTML='<div class="dik">Díky za vzkaz!</div><div class="pozn">Došel. Přečtu si ho.</div>'; ton(784,0,.12,.06,'triangle'); return; }
+      if(r.ok){ krok('12-vzkaz','Vzkaz odeslán'); $('vzkaz').innerHTML='<div class="dik">Díky za vzkaz!</div><div class="pozn">Došel. Přečtu si ho.</div>'; ton(784,0,.12,.06,'triangle'); return; }
       const d=await r.json().catch(()=>({})); st.textContent=d.chyba||'Vzkaz se nepodařilo odeslat. Zkus to prosím znovu.'; }
     catch(e){ st.textContent='Spojení selhalo. Zkus to prosím znovu za chvíli.'; }
     ok.disabled=false; }; }
