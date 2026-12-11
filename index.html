@@ -701,6 +701,25 @@ footer .contact a{font-family:var(--mono);font-size:.95rem}
 .pz-btn{align-self:flex-start;font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;border-radius:3px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;text-decoration:none}
 .pz-btn[disabled]{opacity:.4;cursor:not-allowed}
 .pz-btn.vedl{background:transparent;color:var(--ink)}
+.pz-form .pz-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;opacity:0}
+.pz-lbl{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.pz-vyber{display:flex;align-items:center;gap:14px;padding:12px;border:1.5px dashed var(--line);border-radius:3px;background:var(--paper);cursor:pointer;min-height:76px}
+.pz-vyber:hover,.pz-vyber.ma{border-color:var(--ink)}
+.pz-vyber img{width:96px;height:72px;object-fit:cover;border-radius:2px;flex:none;background:var(--line)}
+.pz-vyber .pz-vt{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.pz-vyber .pz-vt small{display:block;text-transform:none;letter-spacing:0;font-family:var(--body);font-size:.84rem;color:var(--muted);margin-top:2px}
+#pzFotka:focus-visible+.pz-vyber{outline:3px solid var(--accent);outline-offset:2px}
+.pz-znamka-misto img{width:100%;height:100%;object-fit:cover;display:block}
+.pz-znamka-misto.ma{padding:0;border-style:solid}
+.pz-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.pz-tl2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.pz-odkaz{font:inherit;font-size:.9rem;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pz-odkaz[disabled]{opacity:.45;cursor:not-allowed}
+.pz-stav{margin:0;font-size:.95rem;min-height:1.3em}
+.pz-stav.chyba{color:var(--accent)}
+.pz-diky{border:2px dashed var(--stamp-c);border-radius:3px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
+.pz-diky h3{font-family:var(--display);font-size:1.9rem;font-weight:900;letter-spacing:.01em;text-transform:uppercase;margin:0;color:var(--stamp-c)}
+.pz-diky p{margin:0}
 .pz-hot{border-top:1px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .pz-hot pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:.78rem;line-height:1.5;background:var(--paper);border:1px solid var(--line);padding:12px;border-radius:3px;max-height:320px;overflow:auto}
 .pz-hot .kmail{font-family:var(--mono);font-size:1.05rem;color:var(--ink);word-break:break-all}
@@ -1662,6 +1681,7 @@ function kontaktInit(){
    Pohlednice: f, w, h, popisek = text pod fotkou, text = pozdrav, podpis = kdo zdraví ('' = Anonymní pozdrav), foto = kdo fotil ('' = autor anonymní),
    kde = razítko (nepovinné), znamka = { hodnota: cena pohlednice do Evropy podle tamní pošty, stat: název státu na známce } (jen když je známé odkud) */
 const PZ_MAX = { popisek: 40, text: 160, podpis: 30, foto: 30, kde: 30 };
+const PZ_SLUZBA = 'https://pozdravy.slafbir.workers.dev', PZ_FOTKA_PX = 2000;   // služba pozdravy (pozdravy/sluzba/worker.js)
 const pzPodpis = p => p.podpis || 'Anonymní pozdrav', pzFoto = p => 'Foto: ' + (p.foto || 'autor anonymní');
 function pzPohlednice(p, i){
   const rot = [-1.1, .9, -.6, 1.2, -1, .5][i % 6];
@@ -1712,16 +1732,20 @@ function pozdravyPage(){
           <li>Na fotce můžete být vy a lidé, kteří o tom vědí a se zveřejněním souhlasí. Cizí lidé, kterým je vidět do obličeje, na ni nepatří, děti jen se souhlasem rodičů.</li>
           <li>Nic vulgárního, žádná reklama ani odkazy.</li>
           <li>Každou pohlednici si před zveřejněním prohlédnu a nemusím zveřejnit každou.</li>
-          <li>Z fotky před zveřejněním smažu údaje o poloze, které do ní ukládá telefon.</li>
+          <li>Údaje o poloze, které do fotky ukládá telefon, se z ní smažou už při odeslání.</li>
           <li>Když si to rozmyslíte, napište mi a do 7 dnů pohlednici stáhnu.</li>
         </ol>
-        <p class="pz-gdpr"><b>Co s fotkou dělám:</b> fotky a e-maily k nim zpracovávám já, Jan Šafránek, jen kvůli zveřejnění pozdravu na tomto webu a nikomu je nepředávám. E-mail se souhlasem si nechám, dokud je pohlednice na webu, a rok potom jako doklad, že jste souhlasili. Souhlas můžete kdykoli odvolat e-mailem.</p>
+        <p class="pz-gdpr"><b>Co s fotkou dělám:</b> fotky, texty a e-maily k nim zpracovávám já, Jan Šafránek, jen kvůli zveřejnění pozdravu na tomto webu a nikomu dalšímu je nepředávám. Odeslaný pozdrav mi doručí e-mailem služby Cloudflare (příjem z webu) a Resend (doručení e-mailu); na webu ani v těchto službách se nic neukládá. Váš e-mail je nepovinný a použiju ho jen k odpovědi. Pozdrav se souhlasem si nechám, dokud je pohlednice na webu, a rok potom jako doklad, že jste souhlasili. Souhlas můžete kdykoli odvolat e-mailem.</p>
       </div>
       <form class="pz-form" id="pzForm" novalidate>
         <p class="pz-cast">Přední strana</p>
+        <div class="pz-pole"><span class="pz-lbl" id="pzFotkaL">Fotka</span>
+          <input type="file" id="pzFotka" class="pz-sr" accept="image/*" aria-labelledby="pzFotkaL pzFotkaT">
+          <label class="pz-vyber" for="pzFotka" id="pzVyber"><img id="pzNahF" alt="" hidden><span class="pz-vt" id="pzFotkaT">Vybrat fotku<small>Jedna fotka z cest, na šířku i na výšku.</small></span></label>
+          <div class="pz-nap"><span>Před odesláním ji zmenšíme a smažeme z ní údaje o poloze.</span></div></div>
         <div class="pz-pole"><label for="pzPopisek">Text pod fotku</label>
           <input id="pzPopisek" maxlength="${PZ_MAX.popisek}" placeholder="Pozdrav z Islandu">
-          <div class="pz-nap"><span>Krátký nápis pod fotkou. Fotku přiložíte do e-mailu.</span><span id="pzZbP">${PZ_MAX.popisek}</span></div></div>
+          <div class="pz-nap"><span>Krátký nápis pod fotkou.</span><span id="pzZbP">${PZ_MAX.popisek}</span></div></div>
         <div class="pz-pole"><label for="pzFoto">Autor fotky</label>
           <input id="pzFoto" maxlength="${PZ_MAX.foto}" placeholder="Kdo fotku fotil (jméno nebo přezdívka)">
           <div class="pz-nap"><span>Nemusí být na fotce. Ukáže se v rohu fotky jako „Foto: …“, bez jména „Foto: autor anonymní“.</span></div></div>
@@ -1731,7 +1755,7 @@ function pozdravyPage(){
             <textarea id="pzText" maxlength="${PZ_MAX.text}" placeholder="Zdravím z Islandu, tady fouká víc než v Bagdádu!"></textarea>
             <div class="pz-nap"><span></span><span id="pzZbT">${PZ_MAX.text}</span></div></div>
           <div class="pz-zad-p">
-            <div class="pz-znamka-misto" aria-hidden="true">Sem přijde<br>vaše fotka</div>
+            <div class="pz-znamka-misto" id="pzZnamka" aria-hidden="true">Sem přijde<br>vaše fotka</div>
             <div><label for="pzPodpis">Podpis: kdo zdraví</label><input id="pzPodpis" maxlength="${PZ_MAX.podpis}" placeholder="třeba Ondra a Petra"></div>
             <div><label for="pzKde">Razítko: kde a kdy</label><input id="pzKde" maxlength="${PZ_MAX.kde}" placeholder="Island 2026"></div>
             <div class="pz-adr" aria-hidden="true">Šláfbír<br>slafbir.cz<br>Czech Republic</div>
@@ -1741,9 +1765,20 @@ function pozdravyPage(){
         <label class="pz-zaskrt"><input type="checkbox" id="pzS1"> Fotku jsem pořídil(a) sám/sama, nebo mám svolení jejího autora.</label>
         <label class="pz-zaskrt"><input type="checkbox" id="pzS2"> Souhlasím se zveřejněním fotky a textů na webu slafbir.cz.</label>
         <label class="pz-zaskrt"><input type="checkbox" id="pzS3"> Všichni, kdo jsou na fotce poznat, o tom vědí a se zveřejněním souhlasí. Nejsou na ní cizí lidé.</label>
-        <button type="submit" class="pz-btn" id="pzPriprav" disabled>Připravit e-mail</button>
+        <div class="pz-pole"><label for="pzEmail">Váš e-mail (nepovinné)</label>
+          <input id="pzEmail" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="abych vám mohl odpovědět">
+          <div class="pz-nap"><span>Jen pro odpověď, na web nejde.</span></div></div>
+        <div class="pz-hp" aria-hidden="true"><label for="pzWeb">Web</label><input id="pzWeb" tabindex="-1" autocomplete="off"></div>
+        <div class="pz-tl2"><button type="submit" class="pz-btn" id="pzOdeslat" disabled>Odeslat pozdrav</button>
+          <button type="button" class="pz-odkaz" id="pzPriprav" disabled>Raději poslat vlastním e-mailem</button></div>
+        <p class="pz-stav" id="pzStav" aria-live="polite"></p>
+        <div class="pz-diky" id="pzDiky" hidden tabindex="-1">
+          <h3>Pohlednice je na cestě</h3>
+          <p>Děkuju! Až si ji prohlédnu, objeví se tady mezi ostatními. Někdy to chvíli trvá, bývám na cestách.</p>
+          <div><button type="button" class="pz-btn vedl" id="pzDalsi">Poslat další pozdrav</button></div>
+        </div>
         <div class="pz-hot" id="pzHot" hidden>
-          <p style="margin:0">E-mail je připravený. Tlačítkem ho otevřete rovnou v poště, nebo ho napište sami takhle:</p>
+          <p style="margin:0" id="pzHotUvod">E-mail je připravený. Tlačítkem ho otevřete rovnou v poště, nebo ho napište sami takhle:</p>
           <div class="pz-tl"><a class="pz-btn" id="pzOtevri" href="#">Otevřít v e-mailu</a></div>
           <div class="pz-krok"><span class="pz-kc">1</span><div><span class="pz-kl">Komu</span><a class="kmail" id="pzMail" href="#">e-mail</a></div><button type="button" class="pz-kop" data-k="mail">Kopírovat</button></div>
           <div class="pz-krok"><span class="pz-kc">2</span><div><span class="pz-kl">Předmět</span><span class="pz-kv" id="pzPred"></span></div><button type="button" class="pz-kop" data-k="pred">Kopírovat</button></div>
@@ -1775,24 +1810,65 @@ function pozdravyInit(){
     o.onclick = otoc; pk.querySelector('.pz-otocit').onclick = otoc;
     o.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); otoc(); } }; });
   // formulář
-  const f = $('pzForm'), sk = ['pzS1', 'pzS2', 'pzS3'].map($), btn = $('pzPriprav'), txt = $('pzText'), pop = $('pzPopisek');
-  const stav = () => { btn.disabled = !sk.every(x => x.checked) || !txt.value.trim(); $('pzZbT').textContent = PZ_MAX.text - txt.value.length; $('pzZbP').textContent = PZ_MAX.popisek - pop.value.length; };
+  const f = $('pzForm'), sk = ['pzS1', 'pzS2', 'pzS3'].map($), btn = $('pzOdeslat'), mailBtn = $('pzPriprav'), txt = $('pzText'), pop = $('pzPopisek'), st = $('pzStav');
+  let fotka = null, posila = false;
+  const stav = () => { const zakl = sk.every(x => x.checked) && !!txt.value.trim();
+    btn.disabled = posila || !zakl || !fotka; mailBtn.disabled = posila || !zakl;
+    $('pzZbT').textContent = PZ_MAX.text - txt.value.length; $('pzZbP').textContent = PZ_MAX.popisek - pop.value.length; };
   f.addEventListener('input', stav); f.addEventListener('change', stav); stav();
-  f.onsubmit = e => { e.preventDefault(); if (btn.disabled) return;
-    const podpis = $('pzPodpis').value.trim(), foto = $('pzFoto').value.trim(), kde = $('pzKde').value.trim();
+  const hlaska = (t, chyba) => { st.textContent = t; st.classList.toggle('chyba', !!chyba); };
+  // fotka: prohlížeč ji otočí podle telefonu, zmenší na 2000 px a uloží znovu jako JPG – tím zmizí všechna metadata (GPS)
+  const zmensi = file => new Promise((ok, ne) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, PZ_FOTKA_PX / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth * k), h = Math.round(im.naturalHeight * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u);
+      c.toBlob(b => { if (!b) return ne(new Error('toBlob')); const r = new FileReader(); r.onload = () => ok({ data: String(r.result).split(',')[1], w, h, url: URL.createObjectURL(b), kb: Math.round(b.size / 1024) }); r.onerror = ne; r.readAsDataURL(b); }, 'image/jpeg', .86); };
+    im.onerror = () => { URL.revokeObjectURL(u); ne(new Error('format')); }; im.src = u; });
+  $('pzFotka').onchange = async e => { const file = e.target.files && e.target.files[0]; if (!file) return;
+    hlaska('Připravuji fotku…');
+    try { if (fotka) URL.revokeObjectURL(fotka.url); fotka = await zmensi(file);
+      const n = $('pzNahF'); n.src = fotka.url; n.hidden = false; $('pzVyber').classList.add('ma');
+      $('pzFotkaT').innerHTML = 'Fotka vybraná<small>Klepnutím vyberete jinou.</small>';
+      const z = $('pzZnamka'); z.classList.add('ma'); z.innerHTML = '<img src="' + fotka.url + '" alt="">'; hlaska('');
+    } catch (_) { fotka = null; hlaska('Tuhle fotku prohlížeč neumí otevřít. Zkuste jinou (JPG nebo PNG), nebo pozdrav pošlete vlastním e-mailem.', true); }
+    stav(); };
+  const data = () => ({ popisek: pop.value.trim(), text: txt.value.trim(), podpis: $('pzPodpis').value.trim(), foto: $('pzFoto').value.trim(), kde: $('pzKde').value.trim() });
+  f.onsubmit = async e => { e.preventDefault(); if (btn.disabled) return;
+    const em = $('pzEmail'); if (em.value.trim() && !em.checkValidity()) { hlaska('E-mail nevypadá správně. Opravte ho, nebo políčko nechte prázdné.', true); em.focus(); return; }
+    posila = true; stav(); btn.textContent = 'Odesílám…'; hlaska('Pohlednice se odesílá…'); $('pzHot').hidden = true;
+    let r, j = {};
+    try { r = await fetch(PZ_SLUZBA + '/pozdrav', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data(), email: em.value.trim(), web: $('pzWeb').value, souhlas: sk.map(x => x.checked), fotka: { data: fotka.data, w: fotka.w, h: fotka.h } }) });
+      j = await r.json().catch(() => ({})); } catch (_) { r = null; }
+    posila = false; btn.textContent = 'Odeslat pozdrav';
+    if (r && r.ok && j.ok) {
+      hlaska(''); [...f.children].forEach(el => { if (el.id !== 'pzDiky') el.hidden = true; }); const d = $('pzDiky'); d.hidden = false; d.focus({ preventScroll: true });
+      d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (window.GC) GC.udalost('pozdravy-odeslano', 'Pozdravy: odeslaná pohlednice');
+    } else {
+      hlaska((j.chyba || 'Pozdrav se teď nepodařilo odeslat.') + ' Můžete ho poslat vlastním e-mailem, postup je níž.', true);
+      pripravMail('Odeslání nevyšlo, pošlete prosím pozdrav e-mailem. Tlačítkem ho otevřete rovnou v poště, nebo ho napište sami takhle:');
+    }
+    stav(); };
+  $('pzDalsi').onclick = () => { f.reset(); fotka = null; [...f.children].forEach(el => { el.hidden = el.id === 'pzDiky' || el.id === 'pzHot'; });
+    const n = $('pzNahF'); n.hidden = true; n.removeAttribute('src'); $('pzVyber').classList.remove('ma'); $('pzFotkaT').innerHTML = 'Vybrat fotku<small>Jedna fotka z cest, na šířku i na výšku.</small>';
+    const z = $('pzZnamka'); z.classList.remove('ma'); z.innerHTML = 'Sem přijde<br>vaše fotka'; hlaska(''); stav(); pop.focus(); };
+  mailBtn.onclick = () => { if (!mailBtn.disabled) pripravMail('E-mail je připravený. Tlačítkem ho otevřete rovnou v poště, nebo ho napište sami takhle:'); };
+  // záloha: pozdrav vlastním e-mailem (jako dřív)
+  function pripravMail(uvod){
+    const d = data();
     const telo = ['Posílám pohlednici pro stránku Pozdravy z cest na slafbir.cz.', '',
-      'Text pod fotku: ' + (pop.value.trim() || '–'),
-      'Text pozdravu: ' + txt.value.trim(),
-      'Podpis (kdo zdraví): ' + (podpis || 'Anonymní pozdrav'),
-      'Autor fotky: ' + (foto || 'autor anonymní'),
-      'Razítko (kde a kdy): ' + (kde || '–'), '',
+      'Text pod fotku: ' + (d.popisek || '–'),
+      'Text pozdravu: ' + d.text,
+      'Podpis (kdo zdraví): ' + (d.podpis || 'Anonymní pozdrav'),
+      'Autor fotky: ' + (d.foto || 'autor anonymní'),
+      'Razítko (kde a kdy): ' + (d.kde || '–'), '',
       '[x] Fotku jsem pořídil(a) sám/sama, nebo mám svolení jejího autora.',
       '[x] Souhlasím se zveřejněním fotky a textů na webu slafbir.cz.',
       '[x] Všichni, kdo jsou na fotce poznat, o tom vědí a se zveřejněním souhlasí. Nejsou na ní cizí lidé.', '',
       'Souhlas můžu kdykoli odvolat e-mailem, pohlednice pak bude do 7 dnů stažena.', '',
       'Fotku přikládám.'].join('\n');
     const pred = 'Pozdrav z cest pro slafbir.cz';
-    $('pzNahled').textContent = telo; $('pzPred').textContent = pred;
+    $('pzHotUvod').textContent = uvod; $('pzNahled').textContent = telo; $('pzPred').textContent = pred;
     const m = $('pzMail'); m.href = 'mailto:' + PZ_MAIL(); m.textContent = PZ_MAIL();
     $('pzOtevri').href = 'mailto:' + PZ_MAIL() + '?subject=' + encodeURIComponent(pred) + '&body=' + encodeURIComponent(telo);
     $('pzHot').hidden = false; $('pzOk').textContent = '';
@@ -1800,7 +1876,7 @@ function pozdravyInit(){
     document.querySelectorAll('.pz-kop').forEach(b => b.onclick = () => { const [co, hl] = CO[b.dataset.k], ne = () => $('pzOk').textContent = 'Kopírování nejde, označte text a zkopírujte ho ručně.';
       try { navigator.clipboard.writeText(co).then(() => $('pzOk').textContent = hl, ne); } catch(_) { ne(); } });
     $('pzHot').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
+  }
 }
 
 /* koutky: 12 dvířek na rok 2027. nazev = prozradí se týden před otevřením (do té doby otazník), id = stránka koutku po otevření */
