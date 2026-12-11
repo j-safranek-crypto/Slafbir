@@ -1793,10 +1793,10 @@ function pozdravyInit(){
       'Fotku přikládám.'].join('\n');
     const pred = 'Pozdrav z cest pro slafbir.cz';
     $('pzNahled').textContent = telo; $('pzPred').textContent = pred;
-    const m = $('pzMail'); m.href = 'mailto:' + MAIL(); m.textContent = MAIL();
-    $('pzOtevri').href = 'mailto:' + MAIL() + '?subject=' + encodeURIComponent(pred) + '&body=' + encodeURIComponent(telo);
+    const m = $('pzMail'); m.href = 'mailto:' + PZ_MAIL(); m.textContent = PZ_MAIL();
+    $('pzOtevri').href = 'mailto:' + PZ_MAIL() + '?subject=' + encodeURIComponent(pred) + '&body=' + encodeURIComponent(telo);
     $('pzHot').hidden = false; $('pzOk').textContent = '';
-    const CO = { mail: [MAIL(), 'Adresa je zkopírovaná.'], pred: [pred, 'Předmět je zkopírovaný.'], telo: [telo, 'Text je zkopírovaný. Vložte ho do e-mailu a přiložte fotku.'] };
+    const CO = { mail: [PZ_MAIL(), 'Adresa je zkopírovaná.'], pred: [pred, 'Předmět je zkopírovaný.'], telo: [telo, 'Text je zkopírovaný. Vložte ho do e-mailu a přiložte fotku.'] };
     document.querySelectorAll('.pz-kop').forEach(b => b.onclick = () => { const [co, hl] = CO[b.dataset.k], ne = () => $('pzOk').textContent = 'Kopírování nejde, označte text a zkopírujte ho ručně.';
       try { navigator.clipboard.writeText(co).then(() => $('pzOk').textContent = hl, ne); } catch(_) { ne(); } });
     $('pzHot').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2388,7 +2388,8 @@ app.addEventListener('click', ev => {
 });
 app.addEventListener('keydown', ev => { const c = ev.target.closest && ev.target.closest('.mapsvg .v'); if (c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); pickCountry(c); } });
 // e-mail se skládá až v prohlížeči, ať ho nesbírají roboti na spam
-const MAIL = () => ['j-safranek', 'email.cz'].join('@');
+const MAIL = () => ['aveja', 'slafbir.cz'].join('@');
+const PZ_MAIL = () => ['pozdravy', 'slafbir.cz'].join('@');
 const mailDo = a => { if (a) { a.href = 'mailto:' + MAIL(); a.textContent = MAIL(); } };
 mailDo(document.getElementById('mail'));
 let current = [];
