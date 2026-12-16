@@ -1242,6 +1242,7 @@ async function shop(){ krok('05-freeshop','Free shop');
 }
 $('svgF').querySelectorAll('[data-zbozi]').forEach(g=>g.addEventListener('click',()=>{ if(S.faze==='shop')zbozi(g.dataset.zbozi); }));
 $('vychodF').addEventListener('click',async()=>{ if(S.faze!=='shop')return; S.faze='odchod';
+  if(S.zpetShop){ S.zpetShop=false; return gateZpet(); }
   await mluv('Děkujeme za návštěvu. Tady máte ještě dárek na cestu, puzzle. Ať vám krátí čas.','Pokladna','f_odchod');
   ukazInv(['puzzle (dárek)']); ['porucha','opraveno'].forEach(nahraj); hospoda(); });
 
@@ -1450,11 +1451,17 @@ $('prepazkaG').addEventListener('click',async()=>{ if(S.faze!=='gate')return; S.
   if(S.kde.powerbanka==='kufr'){ await mluv('Ve vašem odbaveném zavazadle je powerbanka. Ta do kufru nesmí, patří do kabiny. Tady ji máte, dejte si ji do batohu.','Gate','g_pb'); S.kde.powerbanka='batoh'; ukazInv(); }
   if(S.kde.kartuse==='kufr'){ await mluv('A plynová kartuše nesmí do letadla vůbec, ani do kufru. Ta tady zůstane.','Gate','g_kartuse'); await mluv(MYSL_ZAKAZ.kartuse,VYP,'v_kartuse'); S.kde.kartuse='zabaveno'; S.zabaveno.push(BV.kartuse.n); }
   prehled(); });
+// návrat z gatu do free shopu (kvůli otázkám u zboží; Šláfbír 16. 12.) – zpátky rovnou ke gatu, bez hospůdky a travelátoru
+function shopZpet(){ S.zpetShop=true; ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; prepniScenu($('svgF')); S.faze='shop'; ukazPiva();
+  pis('Jsi zpátky ve free shopu. Klepni na zboží: u některého je otázka. Pak východ „K gatu“ – vede rovnou zpátky ke gatu.',''); }
+function gateZpet(){ ov.hidden=true; $('tc').hidden=true; $('scena').hidden=false; $('hint').hidden=false; prepniScenu($('svgG')); kamera(800,false); S.faze='gate'; ukazPiva();
+  pis('Zpátky u gatu. Až budeš připraven(a), přistup k přepážce „Nástup“.',''); }
 function prehled(){ const PRED=VSECHNY.filter(([id])=>id!=='slunce'), chybi=PRED.filter(([, ,f])=>f()===undefined||f()===null);
   dlg(`<h2>Přepážka u gatu</h2><div>Zodpovězeno <b style="color:#f2c14e">${PRED.length-chybi.length} z ${PRED.length}</b>.</div>${chybi.length?`<div class="mal">Chybí: ${chybi.map(x=>x[1]).join(' · ')}</div>`:''}<div class="mal">Tipy do rozstřelu (lidí / palubenek): <b style="color:#f2c14e">${S.tip?S.tip+' / '+(S.tip2||'–'):'nezadány'}</b>${S.tip?'':' – zadává se u prvního piva v hospůdce'}</div>
    <label for="hesla">Hesla ze skrytých drobností (nepovinné, odděl čárkou; za jedno bod, za obě tři)</label><input id="hesla" type="text" value="${(S.hesla||'')}" placeholder="např. SLOVO" style="font:inherit;padding:10px;border-radius:6px;border:1.5px solid #8b959c;min-height:44px;text-transform:uppercase">
-   <button type="button" class="hl" id="odlet">ODLETĚT</button><button type="button" id="zpet">Ještě se vrátit do čekárny</button><div class="mal">Odesláním se v soutěži odešlou odpovědi a vznikne palubenka se sedadlem. Pak už nejde nic změnit.</div>`);
+   <button type="button" class="hl" id="odlet">ODLETĚT</button><button type="button" id="zpet">Ještě se vrátit do čekárny</button><button type="button" id="doShopu">Vrátit se do free shopu</button><div class="mal">Odesláním se v soutěži odešlou odpovědi a vznikne palubenka se sedadlem. Pak už nejde nic změnit.</div>`);
   $('zpet').onclick=()=>{ S.hesla=$('hesla').value; ov.hidden=true; S.faze='gate'; };
+  $('doShopu').onclick=()=>{ S.hesla=$('hesla').value; shopZpet(); };
   $('odlet').onclick=()=>{ S.hesla=$('hesla').value; if(chybi.length){ dlg(`<h2>Opravdu odletět?</h2><div>Chybí ti ${chybi.length} ${chybi.length===1?'otázka':chybi.length<5?'otázky':'otázek'}. Za ty budou nula bodů.</div><button type="button" class="hl" id="ano">ANO, ODLETĚT</button><button type="button" id="ne">Ne, ještě se podívám</button>`); $('ano').onclick=otazkaSlunce; $('ne').onclick=prehled; } else otazkaSlunce(); };
 }
 const SLUNCE_MO=['0,009 %','0,09 %','0,9 %','9 %'];
