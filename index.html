@@ -504,6 +504,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .nav-soutez-m{display:none;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:8px 10px;border-radius:6px;background:var(--accent);color:#fff;margin-left:auto}
 @media (max-width:520px){.nav a.nav-soutez{display:none}.nav-soutez-m{display:inline-block}.bar .nav{flex-basis:100%}}
 @media (max-width:520px){.teaser{grid-template-columns:1fr}}
+.vp{margin-top:28px;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:26px;align-items:center;padding:20px 22px;border:1px solid var(--line);border-radius:3px;background:var(--card)}
+.vp-f{display:block;padding:0;border:0;background:none;cursor:zoom-in;transform:rotate(-1.6deg);box-shadow:0 8px 22px rgba(10,22,25,.18);border-radius:3px;overflow:hidden}
+.vp-f img{display:block;width:100%;height:auto}
+.vp h3{font-size:1.8rem;font-weight:800;margin-bottom:4px}
+.vp p{margin:0;max-width:42em}
+.vp .vp-p{margin-top:8px;font-family:"Caveat","Segoe Print",cursive;font-size:1.6rem;color:var(--accent)}
+@media (max-width:520px){.vp{grid-template-columns:1fr;justify-items:center;text-align:center}.vp-f{width:min(100%,240px)}}
 section.block{padding-block:56px 24px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)}
 .head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .head h2{font-size:clamp(2.6rem,7vw,4.4rem);font-weight:800}
@@ -875,6 +882,9 @@ const homeVars = () => {
   const first = Math.min(...D.exp.map(e=>e.year)), last = Math.max(...D.exp.map(e=>e.year));
     return {byYear, years, nStates, first, last};
 };
+// vánoční přání na úvodní stránce: ukáže se do Tří králů (do 6. 1. 2027 včetně), pak samo zmizí
+const VP = { f: 'img/vanoce-2026.jpg?v=9df8297a', cap: 'Veselé Vánoce · přeje Šláfbír', w: 965, h: 1600 };
+const vpTed = () => new Date() < new Date(2027, 0, 7);
 function home(){
   const {byYear, years, nStates, first, last} = homeVars();
   const cover = (D.exp.find(e => e.id === 'mezopotamie' && e.cover) || D.exp.find(e => e.cover)).cover, alb = D.album[0];
@@ -894,6 +904,12 @@ function home(){
     <div><b>${D.continents.length}</b><span class="label">${D.continents.length<5?'kontinenty':'kontinentů'}</span></div>
     <div><b>${first}–${String(last).slice(2)}</b><span class="label">roky cest</span></div>
   </div>
+  ${vpTed() ? `<aside class="vp" aria-label="Vánoční přání">
+    <button type="button" class="vp-f" data-i="0" aria-label="Zvětšit vánoční přání"><img src="${VP.f}" alt="Vánoční přání: věnec z chvojí se slaměnými ozdobami a svíčkami, nápis Veselé Vánoce, přeje Šláfbír" width="${VP.w}" height="${VP.h}"></button>
+    <div><div class="label">Vánoce 2026</div><h3>Veselé Vánoce</h3>
+      <p>Díky všem, kteří letos poslali pozdrav z cest, prošli soutěží nebo se jen podívali na fotky. Klid u stromečku a šťastné cesty v roce 2027.</p>
+      <p class="vp-p">přeje Šláfbír</p></div>
+  </aside>` : ''}
   <aside class="teaser soutez-dl" aria-label="Soutěž 2026">
     <div class="stamp" style="--rot:-6deg" aria-hidden="true"><div><span>ŠF 0112</span><b>1.–31. 12.</b><span>2026</span></div></div>
     <div><div class="label">Šláfbírova soutěž 2026</div><h3>Odbavení otevřeno</h3><p>Odbavujeme celý prosinec. Sbal se, projdi letištěm, odpověz na otázky o mých cestách a získej palubní vstupenku. Prvních třicet míst dostane turbu, hliněnou modlitební destičku přivezenou ze svatého města Nadžaf v Iráku. Šíité na ni při modlitbě kladou čelo. Na několik prvních míst čeká navíc překvapení: předměty dovezené přímo z festivalu vúdú v Beninu.</p>
@@ -2533,7 +2549,7 @@ function render(){
   else if(h === 'album'){ app.innerHTML = albumPage(); current = D.album; window.scrollTo(0,0); }
   else if(window.STRANKY && STRANKY[h]){ const k = STRANKY[h]; app.innerHTML = k.page(); current = k.fotky || []; if (k.init) k.init(); window.scrollTo(0,0); }
   else if(window.KOUTEK && KOUTEK[h]){ const k = KOUTEK[h]; app.innerHTML = k.page(); current = k.fotky || []; if (k.init) k.init(); window.scrollTo(0,0); }
-  else { app.innerHTML = home(); current = []; window.scrollTo(0,0); }
+  else { app.innerHTML = home(); current = vpTed() ? [VP] : []; window.scrollTo(0,0); }
   RADKY();
   ZIVE(); GC.stranka();
   const sekce = e ? 'expedice' : h === 'lety' ? 'staty' : (window.SEKCE_NAV || {})[h] || h;
